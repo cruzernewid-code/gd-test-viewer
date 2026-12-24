@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172a31">
+<title>GD Test · #1</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#172a31;font-family:system-ui,sans-serif}main{height:100%;width:100%;position:relative;isolation:isolate}.pane{position:absolute;inset:0}.pane[hidden]{display:none}.stage{background:radial-gradient(ellipse,#77929b 0%,#34535c 57%,#172a31 100%)}model-viewer{width:100%;height:100%;display:block;--progress-bar-color:#e0ba7d}img{width:100%;height:100%;display:block;object-fit:contain}.switch{position:absolute;top:max(9px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));z-index:2;display:flex;gap:3px;padding:3px;border-radius:10px;background:#101b22e8;border:1px solid #c5d2d442}button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:0 9px;border:0;border-radius:6px;color:#cbd9df;background:transparent;font:600 12px system-ui;cursor:pointer}button[aria-selected=true]{background:#e3ecec;color:#132328}button:focus-visible{outline:2px solid #edb680;outline-offset:2px}button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}.notice{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);max-width:95%;width:max-content;text-align:center;padding:6px 10px;border-radius:8px;background:#111b22df;color:white;font-size:12px;pointer-events:none}.notice:empty{display:none}
+</style>
+<script type="module" src="./model-viewer.min.js"></script>
+</head>
+<body>
+<main aria-label="GD Test #1">
+<div class="pane stage" id="view3d" role="tabpanel" aria-labelledby="tab3d">
+<model-viewer id="model" src="./model.glb" poster="./pfp.png" loading="eager" camera-controls disable-pan disable-tap interaction-prompt="none" touch-action="none" camera-orbit="0deg 82deg auto" min-camera-orbit="-Infinity 82deg 70%" max-camera-orbit="Infinity 82deg 220%" min-field-of-view="14deg" max-field-of-view="38deg" shadow-intensity="0.6" alt="Interactive 3D character model"><div slot="poster" style="position:absolute;inset:0"><img src="./pfp.png" alt=""></div></model-viewer>
+<div class="notice" id="status" aria-live="polite">Loading 3D model…</div>
+</div>
+<div class="pane" id="viewpfp" role="tabpanel" aria-labelledby="tabpfp" hidden><img src="./pfp.png" alt="GD Test #1 character portrait"></div>
+<div class="switch" role="tablist" aria-label="Artwork view">
+<button id="tab3d" role="tab" aria-selected="true" aria-controls="view3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3D</button>
+<button id="tabpfp" role="tab" aria-selected="false" aria-controls="viewpfp" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m5 17 4-4 3 2 4-5 4 5"/></svg>PFP</button>
+</div>
+</main>
+<script>
+const tabs=[document.getElementById('tab3d'),document.getElementById('tabpfp')],panes=[document.getElementById('view3d'),document.getElementById('viewpfp')],model=document.getElementById('model'),status=document.getElementById('status');
+function show(index){tabs.forEach((button,i)=>{button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;panes[i].hidden=i!==index})}
+tabs.forEach((button,i)=>{button.addEventListener('click',()=>show(i));button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;show(next);tabs[next].focus()})});
+model.addEventListener('load',()=>{status.textContent=''});
+model.addEventListener('error',()=>{status.textContent='3D could not load. The PFP tab is still available.'});
+setTimeout(()=>{if(!customElements.get('model-viewer'))status.textContent='3D could not start. The PFP tab is still available.'},12000);
+</script>
+</body>
+</html>
