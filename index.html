@@ -13,7 +13,7 @@
 <body>
 <main aria-label="GD Test #1">
 <div class="pane stage" id="view3d" role="tabpanel" aria-labelledby="tab3d">
-<model-viewer id="model" autoplay animation-name="Fine adjustment" poster="./pfp.png" loading="eager" camera-controls disable-pan disable-tap interaction-prompt="none" touch-action="none" camera-orbit="0deg 82deg auto" min-camera-orbit="-Infinity 82deg 70%" max-camera-orbit="Infinity 82deg 220%" min-field-of-view="14deg" max-field-of-view="38deg" shadow-intensity="0.6" alt="Interactive 3D character model"><div slot="poster" style="position:absolute;inset:0"><img src="./pfp.png" alt=""></div></model-viewer>
+<model-viewer id="model" src="./model.glb" poster="./pfp.png" loading="eager" camera-controls disable-pan disable-tap interaction-prompt="none" touch-action="none" camera-orbit="0deg 82deg auto" min-camera-orbit="-Infinity 82deg 70%" max-camera-orbit="Infinity 82deg 220%" min-field-of-view="14deg" max-field-of-view="38deg" shadow-intensity="0.6" alt="Interactive 3D character model"><div slot="poster" style="position:absolute;inset:0"><img src="./pfp.png" alt=""></div></model-viewer>
 <div class="notice" id="status" aria-live="polite">Loading 3D model…</div>
 </div>
 <div class="pane" id="viewpfp" role="tabpanel" aria-labelledby="tabpfp" hidden><img src="./pfp.png" alt="GD Test #1 character portrait"></div>
@@ -29,24 +29,6 @@ tabs.forEach((button,i)=>{button.addEventListener('click',()=>show(i));button.ad
 model.addEventListener('load',()=>{status.textContent=''});
 model.addEventListener('error',()=>{status.textContent='3D could not load. The PFP tab is still available.'});
 setTimeout(()=>{if(!customElements.get('model-viewer'))status.textContent='3D could not start. The PFP tab is still available.'},12000);
-
-const chunks = ["gd-calibration-v1-01.bin", "gd-calibration-v1-02.bin", "gd-calibration-v1-03.bin", "gd-calibration-v1-04.bin"];
-(async () => {
-  try {
-    const buffers = await Promise.all(chunks.map(async name => {
-      const response = await fetch(new URL(name, document.baseURI));
-      if (!response.ok) throw new Error(name + ': HTTP ' + response.status);
-      return response.arrayBuffer();
-    }));
-    const total = buffers.reduce((sum, part) => sum + part.byteLength, 0);
-    if (total !== 96409548 || new DataView(buffers[0]).getUint32(0, true) !== 0x46546c67)
-      throw new Error('The animated GLB parts are incomplete.');
-    model.src = URL.createObjectURL(new Blob(buffers, {type: 'model/gltf-binary'}));
-  } catch (error) {
-    console.error(error);
-    status.textContent = 'Animated 3D could not load. The PFP tab is still available.';
-  }
-})();
 </script>
 </body>
 </html>
